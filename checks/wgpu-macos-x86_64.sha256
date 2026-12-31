@@ -1,0 +1,3 @@
+a483031c3fed05ea5dd1c74082a71676c46c5b2b820ccca10da515c033efc997  include/webgpu/webgpu.h
+7bd23656d394f620a804b1f174444ea17082b6d330a2fca0c0e6b1121ec4b284  include/webgpu/wgpu.h
+d5175b3c0675e7f66b677a7c28537ff260a698c82fff96179247cd9c9dec6c8d  lib/libwgpu_native.dylib

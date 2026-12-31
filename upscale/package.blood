@@ -1,0 +1,19 @@
+Package {
+ name: "upscale"
+ caps: [.Fs]
+ ffi: Ffi {
+   symbols: ["bu_*"]
+   linux: Link {
+     c_sources: ["bridge.c"]
+     include_dirs: ["sdk/include"]
+     lib_dirs: ["sdk/lib"]
+     libs: ["wgpu_native"]
+   }
+   macos: Link {
+     c_sources: ["bridge.c"]
+     include_dirs: ["sdk/include"]
+     lib_dirs: ["sdk/lib"]
+     libs: ["wgpu_native"]
+   }
+ }
+}

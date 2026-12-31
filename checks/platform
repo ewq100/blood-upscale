@@ -1,0 +1,29 @@
+# Sourced by the local build and launch scripts.
+case "$(uname -sm)" in
+  'Linux x86_64') target=linux-x86_64; ext=so; sums=checks/wgpu.sha256
+    archive=95a4d90c071005a98d03eab348beaa6b07e16eb00d1dcdb9f8348f75eb97ec5a ;;
+  'Darwin arm64') target=macos-aarch64; ext=dylib; sums=checks/wgpu-macos-aarch64.sha256
+    archive=a5797a37b1adf720bcd5dcffb291edbbd5b7b14be0a3874c28e6393a655a7a3e ;;
+  'Darwin x86_64') target=macos-x86_64; ext=dylib; sums=checks/wgpu-macos-x86_64.sha256
+    archive=8e2f7378548ddd0e2cf21e7d864dda46e953f0af724855a33778b85ead206d41 ;;
+  *) echo 'Supported build targets: Linux x86_64, macOS arm64 or x86_64' >&2; exit 1 ;;
+esac
+lib=libwgpu_native.$ext
+digest() {
+  if command -v sha256sum >/dev/null; then sha256sum "$@"; else shasum -a 256 "$@"; fi
+}
+select_backend() {
+  case "${BU_BACKEND:-wgpu}" in
+    wgpu) native="$1/upscale/sdk/lib" ;;
+    bgpu) native="$1/out/bgpu"
+      (cd "$native" && digest -c library.sha256 >&2) ;;
+    *) echo 'BU_BACKEND must be wgpu or bgpu' >&2; exit 1 ;;
+  esac
+  test -f "$native/$lib" || { echo "Run ./setup ${BU_BACKEND:-wgpu}" >&2; exit 1; }
+  export BU_LIBRARY="$native/$lib"
+  if [ "$ext" = dylib ]; then
+    export DYLD_LIBRARY_PATH="$native${DYLD_LIBRARY_PATH:+:$DYLD_LIBRARY_PATH}"
+  else
+    export LD_LIBRARY_PATH="$native${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+  fi
+}

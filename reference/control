@@ -1,0 +1,11 @@
+#!/bin/sh
+# Install the separate locked JS control with "npm ci --ignore-scripts" first.
+set -eu
+cd "$(dirname "$0")"
+. ./env.sh
+mkdir -p out
+node extract.mjs > out/extraction.log
+while read -r digest file; do cmp "../$file" "out/$(basename "$file")"; done < shaders.sha256
+./run >out/control.log
+cmp original.json out/960-67/metrics.json
+echo 'Six WGSL modules, adapter, 30 frames and allocation inventory matched.'

@@ -1,0 +1,21 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")"
+mkdir -p out
+if [ -n "${SDK:-}" ]; then
+  export PATH="$SDK/bin:$PATH"
+  export VK_ICD_FILENAMES="$SDK/share/vulkan/icd.d/lvp_icd.json"
+  export LD_LIBRARY_PATH="$SDK/lib/x86_64-linux-gnu${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+fi
+. ./checks/platform
+select_backend "$PWD"
+export XDG_RUNTIME_DIR="$PWD/out/xdg"
+mkdir -p -m 700 "$XDG_RUNTIME_DIR"
+export MESA_SHADER_CACHE_DISABLE=true
+ulimit -c 0
+case "${1:-}" in
+  test) blood test --engine vm --offline; exit;;
+  build) blood build sample.main --offline --release -o out/stillwater; exit;;
+  *) if [ ! -x out/stillwater ]; then "$0" build; fi
+     exec ./out/stillwater "$@";;
+esac

@@ -1,0 +1,31 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")"
+. ./checks/platform
+root=$PWD
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+mkdir -p "$tmp/upscale" "$tmp/consumer"
+cp -R upscale/*.blood upscale/bridge.c upscale/shaders upscale/sdk "$tmp/upscale/"
+cp sample/fixture.c sample/scene.wgsl "$tmp/consumer/"
+cp checks/manifest "$tmp/consumer/package.blood"
+cp checks/consumer.blood "$tmp/consumer/main.blood"
+cp -R "$tmp/upscale/sdk" "$tmp/consumer/sdk"
+grep -m1 '"sha256":' reference/original.json | cut -d'"' -f4 > "$tmp/expected"
+sed -n '18p' evidence/scale/pan-960.csv | cut -d, -f15 >> "$tmp/expected"
+cd "$tmp"
+mkdir invalid
+printf "%s\n" "broken fixture" > invalid/reconstruct-linear.wgsl
+echo 'Workspace { members: ["upscale", "consumer"] }' > workspace.blood
+if [ -n "${SDK:-}" ]; then
+  export PATH="$SDK/bin:$PATH" VK_ICD_FILENAMES="$SDK/share/vulkan/icd.d/lvp_icd.json"
+  export LD_LIBRARY_PATH="$SDK/lib/x86_64-linux-gnu${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+fi
+export XDG_RUNTIME_DIR="$tmp" MESA_SHADER_CACHE_DISABLE=true
+if [ "${BU_BACKEND:-wgpu}" = bgpu ]; then select_backend "$root"; else select_backend "$tmp"; fi
+blood --version >&2
+blood build consumer.main --offline --release -o consume
+echo "Expect one scoped validation error for the intentional broken shader." >&2
+./consume > actual
+cat actual
+case "${BU_PORTABLE:-0}" in 0) cmp expected actual;; 1) echo "Using local invariants only. Verify the hashes against the same adapter." >&2;; *) exit 2;; esac

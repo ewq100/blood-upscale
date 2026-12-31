@@ -1,0 +1,207 @@
+namespace upscale
+pub linear struct Context { priv state:State }
+pub extern service Native {
+    fn profile(ctx:u64,n:u32) -> bool = "bu_profile"
+    fn collect(ctx:u64,mut ns:[u64]) -> bool = "bu_collect"
+    fn live() -> u64 = "bu_live"
+    fn peak() -> u64 = "bu_peak"
+    fn create(device:u64) -> u64 = "bu_new"
+    fn drop(ctx:u64) = "bu_drop"
+    fn usage(ctx:u64) -> u64 = "bu_bytes"
+    fn count(ctx:u64) -> u64 = "bu_count"
+    fn output(ctx:u64) -> u64 = "bu_output"
+    fn texture(ctx:u64,slot:u32,w:u32,h:u32,format:u32) -> bool = "bu_texture"
+    fn buffer(ctx:u64,slot:u32,size:u64,scatter:bool) -> bool = "bu_buffer"
+    fn scope(ctx:u64) = "bu_scope"
+    fn finish_scope(ctx:u64) -> bool = "bu_finish_scope"
+    fn pipeline(ctx:u64,i:u32,code:[u8]) -> bool = "bu_pipeline"
+    fn accept(ctx:u64,t:u64,w:u32,h:u32,f:u32) -> bool = "bu_accept"
+    fn start(ctx:u64,color:u64,depth:u64,motion:u64,reactive:u64,data:[f32],flags:[u32]) -> bool = "bu_begin"
+    fn run(ctx:u64,i:u32,x:u32,y:u32,ids:[u32]) -> bool = "bu_pass"
+    fn submit(ctx:u64,commit:bool) -> bool = "bu_submit"
+}
+pub fn close(move ctx:Context) needs { Native } {
+    let Context { state } = move ctx
+    Native.drop(state.handle)
+}
+
+@derive(Copy, Show)
+pub struct Size { pub w:u32, pub h:u32 }
+@derive(Copy, Show)
+pub struct Config {
+    pub input:Size, pub display:Size,
+    pub visibility:bool=false, pub resolve:bool=false,
+    pub compact:bool=true, pub near:f32=1.0, pub far:f32=100.0,
+    pub motion_x:f32=0.5, pub motion_y:f32=-0.5
+}
+@derive(Copy, Show)
+pub struct Inputs { pub color:u64, pub depth:u64, pub velocity:u64, pub reactive:u64=0 }
+@derive(Copy, Show)
+pub struct Offset { pub x:f32, pub y:f32 }
+@derive(Copy, Show)
+pub struct Stats { pub bytes:u64, pub resources:u64, pub frame:u64, pub phases:u32, pub generation:u64, pub encode_ns:u64=0 }
+@derive(Copy,Show)
+pub enum Error { Bounds, InvalidDevice, Shader, Allocation, Input, Submit, Timing, NoFrame }
+priv struct State {
+    handle:u64, device:u64, cfg:Config, stats:Stats, phase:u32=0, reset:bool=true
+}
+
+pub fn validate(config:Config) fails { Error } {
+    if config.resolve && !config.visibility {fail Error.Bounds}
+    let a=config.input
+    let b=config.display
+    if !(a.w>=8 && a.h>=8 && b.w<=4096 && b.h<=4096 &&
+        b.w>=a.w && b.h>=a.h && a.w.to_u64()*3>=b.w.to_u64() && a.h.to_u64()*3>=b.h.to_u64() &&
+        config.near>0.0 && config.far>config.near && config.far<=1000000.0 &&
+        config.motion_x>=-16.0 && config.motion_x<=16.0 && config.motion_y>=-16.0 && config.motion_y<=16.0) {
+        fail Error.Bounds
+    }
+}
+priv fn phases(cfg:Config) -> u32 {
+    let w=cfg.display.w.to_u64()
+    let r=cfg.input.w.to_u64()
+    ((8*w*w+r*r/2)/(r*r)).to_u32()
+}
+priv fn halton(index:u32, base:u32) -> f32 {
+    let n=index
+    let f=1.0f64/base.to_f64()
+    let value=0.0f64
+    while n>0 {
+        value+=(n%base).to_f64()*f
+        n=n/base
+        f=f/base.to_f64()
+    }
+    (value-0.5).to_f32()
+}
+priv fn offset(phase:u32) -> Offset {
+    Offset {x:halton(phase+1,2),y:halton(phase+1,3)}
+}
+/// Read before rendering. Only dispatch advances the phase.
+pub fn jitter(ctx:Context) -> Offset {
+    offset((ctx.state.phase+1)%ctx.state.stats.phases)
+}
+pub fn diagnostics(ctx:Context) -> Stats { ctx.state.stats }
+pub fn reset(mut ctx:Context) { ctx.state.reset=true; ctx.state.phase=0 }
+pub fn output(ctx:Context) -> u64 needs { Native } fails { Error } {
+    if ctx.state.reset { fail Error.NoFrame }
+    Native.output(ctx.state.handle)
+}
+priv fn resources(t:u64,cfg:Config) -> bool needs { Native } {
+    let w=cfg.input.w
+    let h=cfg.input.h
+    let x=cfg.display.w
+    let y=cfg.display.h
+    // 0 uniform, 1 sampler, 2 zero, 3..6 borrowed inputs, 7 output.
+    if !(Native.buffer(t,0,256,false) && Native.texture(t,2,1,1,0) &&
+        Native.texture(t,7,x,y,2) && Native.texture(t,10,w,h,2) &&
+        Native.texture(t,11,w,h,3) && Native.texture(t,22,(w+1)/2,(h+1)/2,1)) { return false }
+    for i in 0..2 {
+        let k=i.to_u32()
+        if !cfg.compact && !Native.texture(t,8+k,w,h,1) { return false }
+        if !(Native.buffer(t,12+k,w.to_u64()*h.to_u64()*4,true) &&
+            Native.texture(t,14+k,1,1,2) && Native.texture(t,16+k,x,y,2) &&
+            Native.texture(t,18+k,x,y,2) && Native.texture(t,20+k,w,h,1) &&
+            Native.texture(t,23+k,(w+3)/4,(h+3)/4+(h+7)/8,4)) { return false }
+    }
+    true
+}
+pub fn create(device:u64,cfg:Config,shaders:str) -> Context needs { Native,std.sys.Fs } fails { Error,std.sys.IoError } {
+    validate(cfg)?
+    let t=Native.create(device)
+    if t==0 { fail Error.InvalidDevice }
+    errdefer { Native.drop(t) }
+    let names=["reconstruct-linear","depth-clip","exposure","shading-change","accumulate","blit"]
+    for i in 0..6 {
+        let source=if cfg.resolve && i==5 {"resolve"} else {names[i].clone()}
+        let code=std.sys.Fs.read("$shaders/$source.wgsl")?
+        if !Native.pipeline(t,i.to_u32(),code.view_of()) { fail Error.Shader }
+    }
+    if cfg.visibility {
+        let code=std.sys.Fs.read("$shaders/visibility.wgsl")?
+        if !Native.pipeline(t,6,code.view_of()) { fail Error.Shader }
+    }
+    Native.scope(t)
+    let ok=resources(t,cfg)
+    if !Native.finish_scope(t) || !ok { fail Error.Allocation }
+    let stats=Stats {bytes:Native.usage(t),resources:Native.count(t),frame:0,phases:phases(cfg),generation:1}
+    Context {state:State {handle:t,device,cfg,stats}}
+}
+/// Build first. If allocation or compilation fails the old state is still usable.
+pub fn resize(mut ctx:Context,cfg:Config,shaders:str) needs { Native,std.sys.Fs } fails { Error,std.sys.IoError } {
+    let replacement=create(ctx.state.device,cfg,shaders)?
+    replacement.state.stats.generation=ctx.state.stats.generation+1
+    let old=std.mem.replace(mut ctx,move replacement)
+    close(move old)
+}
+priv fn passes(s:State,reactive:bool) -> bool needs { Native } {
+    let t=s.handle
+    let p=(s.stats.frame%2).to_u32()
+    let q=1u32-p
+    let x=(s.cfg.input.w+7)/8
+    let y=(s.cfg.input.h+7)/8
+    let w=(s.cfg.display.w+7)/8
+    let h=(s.cfg.display.h+7)/8
+    // The last depth read is in depth-clip. Reuse this frame's luma OUTPUT,
+    // never the previous luma input. Every luma pixel is overwritten in pass 3.
+    let z=if s.cfg.compact {20u32+q} else {8u32+p}
+    let mask=if s.cfg.visibility {20u32+p} else if reactive {6u32} else {2u32}
+    Native.run(t,0,x,y,[0,4,5,z,10,12+p]) &&
+    Native.run(t,1,x,y,[0,z,10,12+p,11,12+q,2]) &&
+    Native.run(t,2,1,1,[0,3,1,14+p,14+q,2,2,2]) &&
+    Native.run(t,3,(x+1)/2,(y+1)/2,[0,3,20+p,10,14+q,14+p,20+q,22,11,23+p,23+q]) &&
+    // Previous luma dies in shading-change. Overwrite it before accumulation.
+    (!s.cfg.visibility || Native.run(t,6,x,y,[0,3,4,5,12+p,16+p,20+p])) &&
+    Native.run(t,4,w,h,[0,3,10,11,16+p,1,16+q,18+p,18+q,14+q,mask,14+p,22]) &&
+    (if s.cfg.resolve {Native.run(t,5,w,h,[0,16+q,1,14+q,7,18+q,3,mask])} else {Native.run(t,5,w,h,[0,16+q,1,14+q,7,18+q])})
+}
+/// Queue all passes immediately after the host's input submission. Never waits for completion.
+pub fn dispatch(mut ctx:Context,inputs:Inputs,dt:f32) needs { Native } fails { Error } {
+    let begin=std.perf.now_ns()
+    let t=ctx.state.handle
+    let c=ctx.state.cfg
+    let w=c.input.w
+    let h=c.input.h
+    let reactive=inputs.reactive!=0
+    if (c.visibility && reactive) || !(dt>0.0 && dt<=1.0 && Native.accept(t,inputs.color,w,h,2) &&
+        Native.accept(t,inputs.depth,w,h,1) && Native.accept(t,inputs.velocity,w,h,2) &&
+        (!reactive || Native.accept(t,inputs.reactive,w,h,3))) { fail Error.Input }
+    let j=jitter(ctx)
+    let last=offset(ctx.state.phase)
+    let a=w.to_f32()
+    let b=h.to_f32()
+    let x=c.display.w.to_f32()
+    let y=c.display.h.to_f32()
+    let flags=172u32
+    if ctx.state.reset { flags+=1 }
+    if reactive || c.visibility { flags+=256 }
+    // Private high bit only read by the opt-in visibility extension.
+    if c.resolve { flags+=1073741824 }
+    if !Native.start(t,inputs.color,inputs.depth,inputs.velocity,inputs.reactive,
+        [a,b,x,y,1.0/a,1.0/b,1.0/x,1.0/y,j.x,j.y,last.x,last.y,c.motion_x,c.motion_y,c.near,c.far,0.0,24.0,1.0,dt],
+        [flags,(ctx.state.stats.frame%4294967296).to_u32(),0,32]) { fail Error.Submit }
+    let ok=passes(ctx.state,reactive)
+    let elapsed=std.perf.now_ns()-begin
+    if !Native.submit(t,ok) { fail Error.Submit }
+    ctx.state.stats.encode_ns=elapsed
+    ctx.state.stats.frame+=1
+    ctx.state.phase=(ctx.state.phase+1)%ctx.state.stats.phases
+    ctx.state.reset=false
+}
+
+test "jitter and bounds" {
+    let cfg=Config {input:Size {w:643,h:362},display:Size {w:960,h:540}}
+    validate(cfg)?
+    assert phases(cfg)==18
+    assert offset(1).x == -0.25 && offset(1).y>0.166 && offset(1).y<0.167
+    assert (try validate(Config {input:Size {w:0,h:9},..cfg})).is_err()
+    assert (try validate(Config {display:Size {w:4097,h:540},..cfg})).is_err()
+}
+
+/// Profile the next 1..512 dispatches. The host must enable TimestampQuery.
+pub fn begin_profile(mut ctx:Context,frames:u32) needs { Native } fails { Error } {
+    if !Native.profile(ctx.state.handle,frames) {fail Error.Timing}
+}
+/// Explicit, blocking read of the captured pass intervals, in nanoseconds.
+pub fn end_profile(mut ctx:Context,mut times:[u64]) needs { Native } fails { Error } {
+    if !Native.collect(ctx.state.handle,mut times) {fail Error.Timing}
+}

@@ -1,0 +1,1 @@
+{"name":"temporal-lab","private":true,"type":"module","dependencies":{"@pmndrs/upscaler":"0.6.2","pngjs":"7.0.0","webgpu":"0.6.2"}}

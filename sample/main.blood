@@ -1,0 +1,181 @@
+namespace sample
+extern service Fixture {
+    fn profile() -> bool = "demo_profile"
+    fn open(code:[u8],w:u32,h:u32,x:u32,y:u32) -> u64 = "demo_open"
+    fn bytes() -> u64 = "demo_bytes"
+    fn input(k:u32) -> u64 = "demo_input"
+    fn render(params:[f32]) = "demo_render"
+    fn read(out:u64,mut data:[u8]) = "demo_read"
+    fn close() = "demo_close"
+}
+
+priv struct Metrics {
+    basic:u64=0, temporal:u64=0, revealed:u64=0, basic_edge:u64=0, edge:u64=0,
+    delta:u64=0,basic_delta:u64=0, outside:u64=0, largest:u64=0
+}
+priv fn distance(a:u8,b:u8) -> u64 {
+    if a>b { (a-b).to_u64() } else { (b-a).to_u64() }
+}
+priv fn measure(data:[u8],prior:[u8],n:u64) -> Metrics {
+    assert data.len()==n*12 && prior.len()==n*12
+    let m=Metrics {}
+    for i in 0..n {
+        let off=4*i
+        let visible=data[off+3]==255
+        if visible { m.revealed+=1 }
+        assert data[off+3]==0 || visible
+        assert data[off+4*n+3]==255 && data[off+8*n+3]==255
+        for j in off..off+3 {
+            let a=data[j]
+            let b=data[4*n+j]
+            let t=data[8*n+j]
+            let base=distance(a,b)
+            let err=distance(a,t)
+            m.basic+=base
+            m.temporal+=err
+            if visible { m.basic_edge+=base; m.edge+=err }
+            else { m.outside+=err }
+            if err>m.largest { m.largest=err }
+            let baseChange=b.to_i32()-a.to_i32()-prior[4*n+j].to_i32()+prior[j].to_i32()
+            m.basic_delta+=if baseChange<0 { (-baseChange).to_u64() } else { baseChange.to_u64() }
+            let residual=t.to_i32()-a.to_i32()-prior[8*n+j].to_i32()+prior[j].to_i32()
+            m.delta+=if residual<0 { (-residual).to_u64() } else { residual.to_u64() }
+        }
+    }
+    m
+}
+
+priv fn exercise(mut ctx:upscale.Context,cfg:upscale.Config,image:upscale.Inputs) needs { upscale.Native,std.sys.Fs,std.sys.Stdio } fails { std.sys.IoError,upscale.Error } {
+    assert (try upscale.output(ctx)).is_err()
+    assert (try upscale.dispatch(mut ctx,upscale.Inputs {color:0,..image},0.016)).is_err()
+    assert (try upscale.dispatch(mut ctx,upscale.Inputs {depth:image.color,..image},0.016)).is_err()
+    assert (try upscale.dispatch(mut ctx,image,0.0)).is_err()
+    assert upscale.diagnostics(ctx).frame==0
+    let invalid=try { upscale.resize(mut ctx,upscale.Config {near:0.0,..cfg},"upscale/shaders")?; false } catch { upscale.Error.Bounds => true, _ => ? }
+    assert invalid
+    let missing=try { upscale.resize(mut ctx,cfg,"out/absent")?; false } catch { std.sys.IoError {..} => true, _ => ? }
+    assert missing
+    assert upscale.Native.live()==upscale.diagnostics(ctx).bytes
+    let resized=upscale.Config {input:upscale.Size {w:642,h:362},display:upscale.Size {w:800,h:450},..cfg}
+    upscale.resize(mut ctx,resized,"upscale/shaders")?
+    assert (try upscale.output(ctx)).is_err()
+    let second=upscale.diagnostics(ctx)
+    assert (try upscale.dispatch(mut ctx,image,0.016)).is_err()
+    assert upscale.diagnostics(ctx).frame==0
+    assert upscale.Native.live()==second.bytes
+    upscale.resize(mut ctx,cfg,"upscale/shaders")?
+    let third=upscale.diagnostics(ctx)
+    assert upscale.Native.peak()==second.bytes+third.bytes
+    assert third.generation==3 && third.frame==0 && third.bytes>second.bytes
+    std.sys.Stdio.eprintln("Resize $second -> $third")
+}
+
+priv fn clip(device:u64,mode:str,w:u32,h:u32,x:u32,y:u32) needs { Fixture,upscale.Native,std.sys.Stdio,std.sys.Fs } fails { std.sys.IoError,upscale.Error } {
+    let object=mode.starts_with("boat") || mode.starts_with("object") || mode.starts_with("glass")
+    let probe=if mode.starts_with("vertical") {1.0f32} else if mode.starts_with("object") {2.0f32} else if mode.starts_with("glass") {3.0f32} else {0.0f32}
+    let resolve=mode.ends_with("resolve")
+    let strength=if mode.ends_with("full") {1.0f32} else if mode.ends_with("half") {0.5f32} else {0.0f32}
+    let cfg=upscale.Config {input:upscale.Size {w,h},display:upscale.Size {w:x,h:y},compact:!mode.ends_with("plain"),visibility:resolve || mode.ends_with("visibility"),resolve}
+    let wide=x>960 || probe!=0.0
+    let resizeProbe=x>960 && cfg.visibility && !Fixture.profile()
+    let previous=if x==3840 {2560u32} else if x==2560 {1920u32} else {960u32}
+    let start=if resizeProbe {scaleConfig(previous)} else {cfg}
+    let ctx=upscale.create(device,start,"upscale/shaders")?
+    defer { upscale.close(move ctx) }
+    let image=upscale.Inputs {color:Fixture.input(0),depth:Fixture.input(1),velocity:Fixture.input(2),reactive:if strength>0.0 {Fixture.input(3)} else {0u64}}
+    if resizeProbe {
+        let before=upscale.diagnostics(ctx)
+        upscale.resize(mut ctx,cfg,"upscale/shaders")?
+        let after=upscale.diagnostics(ctx)
+        assert after.frame==0 && after.generation==2 && (try upscale.output(ctx)).is_err()
+        assert upscale.Native.live()==after.bytes && upscale.Native.peak()==before.bytes+after.bytes
+        std.sys.Stdio.eprintln("Core resize $previous to $x, before ${before.bytes}, after ${after.bytes}, overlap ${upscale.Native.peak()}")
+    }
+    if cfg.visibility {
+        assert (try upscale.dispatch(mut ctx,upscale.Inputs {reactive:Fixture.input(3),..image},0.016)).is_err()
+        assert upscale.diagnostics(ctx).frame==0
+    }
+    if mode=="lifecycle" { exercise(mut ctx,cfg,image)? }
+    let stats=upscale.diagnostics(ctx)
+    let host=Fixture.bytes()
+    if Fixture.profile() {
+        // Identical moving input for every backend. End the warm-up before
+        // enabling the queries. Never map an image in this mode.
+        let times=Vec.filled<u64>(32,0)
+        for i in 0..36 {
+            if i==4 {
+                errdefer {std.sys.Stdio.eprintln("timestamp stage=begin status=failed")}
+                upscale.begin_profile(mut ctx,32)?
+            }
+            let j=upscale.jitter(ctx)
+            let camera=i.to_f32()*1.25
+            let last=if i==0 {camera} else {camera-1.25}
+            Fixture.render([x.to_f32(),y.to_f32(),j.x,j.y,camera,last,w.to_f32(),h.to_f32(),208.0+camera*7.0,208.0+last*7.0,0.0,0.0])
+            errdefer {std.sys.Stdio.eprintln("timestamp stage=dispatch frame=$i status=failed")}
+            upscale.dispatch(mut ctx,image,1.0/60.0)?
+        }
+        std.sys.Stdio.eprintln("timestamp stage=dispatch status=ok warmup=4 samples=32")
+        upscale.end_profile(mut ctx,mut times.view_of_mut())?
+        std.sys.Stdio.write_out("mode,width,sample,device_ns\n")?
+        for i in 0..times.len() {std.sys.Stdio.write_out("$mode,$x,$i,${times[i]}\n")?}
+        times.sort()
+        std.sys.Stdio.eprintln("Device timestamps ns p50=${times[15]} p95=${times[30]}")
+        return
+    }
+    let n=x.to_u64()*y.to_u64()
+    let data=Vec.filled<u8>(n*12,0)
+    let prior=Vec.filled<u8>(n*12,0)
+    let frames=if mode=="lifecycle" {6u64} else if wide {14u64} else {30u64}
+    std.sys.Stdio.write_out("mode,frame,core_bytes,resources,host_bytes,host_ns,base_sum,sum,reveals,base_reveal_sum,reveal_sum,other_sum,flicker_sum,max_error,sha256,encode_ns,base_flicker_sum\n")?
+    let cut=if wide {13u64} else {29u64}
+    let startPan=if wide {4u64} else {12u64}
+    let endPan=if wide {9u64} else {23u64}
+    let last=0.0f32
+    let old=if object {208.0f32} else {-200.0f32}
+    for f in 0..frames {
+        let step=if f==cut {224.0f32} else if f<startPan {0.0f32} else {(std.num.min(f,endPan)-startPan+1).to_f32()*5.75}
+        let camera=if probe>=2.0 {0.0f32} else {step}
+        let boat=if object {208.0f32+step*7.0} else {-200.0f32}
+        if f==cut { upscale.reset(mut ctx); last=camera; old=boat }
+        if f==cut { assert (try upscale.output(ctx)).is_err() }
+        let j=upscale.jitter(ctx)
+        Fixture.render([x.to_f32(),y.to_f32(),j.x,j.y,camera,last,w.to_f32(),h.to_f32(),boat,old,strength,probe])
+        let t=std.perf.now_ns()
+        upscale.dispatch(mut ctx,image,1.0/60.0)?
+        let ns=std.perf.now_ns()-t
+        let output=upscale.output(ctx)?
+        if mode=="lifecycle" && f<5 { continue }
+        Fixture.read(output,mut data.view_of_mut())
+        let m=measure(data.view_of(),prior.view_of(),n)
+        let flicker=if f==0 || f==cut || mode=="lifecycle" {0u64} else {m.delta}
+        let baseFlicker=if f==0 || f==cut || mode=="lifecycle" {0u64} else {m.basic_delta}
+        let hash=std.enc.hex_str(std.crypto.sha256(data.view_of()))
+        std.sys.Stdio.write_out("$mode,$f,${stats.bytes},${stats.resources},$host,$ns,${m.basic},${m.temporal},${m.revealed},${m.basic_edge},${m.edge},${m.outside},$flicker,${m.largest},$hash,${upscale.diagnostics(ctx).encode_ns},$baseFlicker\n")?
+        if f==16 {std.sys.Fs.write_atomic("out/$mode.rgba",data.view_of())?}
+        std.mem.swap(mut data,mut prior)
+        last=camera
+        old=boat
+    }
+    assert upscale.diagnostics(ctx).frame==frames
+}
+priv fn scaleConfig(x:u32) -> upscale.Config {
+    let y=x*9/16
+    upscale.Config {input:upscale.Size {w:(x*67+50)/100,h:(y*67+50)/100},display:upscale.Size {w:x,h:y},visibility:true}
+}
+pub fn main() needs { std.sys.Env,std.sys.Fs,std.sys.Stdio } fails { std.sys.IoError,upscale.Error } {
+    let args=std.os.args()
+    let mode=if args.len()==0 {"compact"} else {args[0].clone()}
+    let allowed:Vec<str>=["plain","compact","half","full","boat-plain","boat-compact","boat-half","boat-full","visibility","boat-visibility","boat-resolve","resolve","vertical-compact","vertical-visibility","vertical-resolve","object-compact","object-visibility","object-resolve","glass-compact","glass-visibility","glass-resolve","lifecycle"]
+    if !allowed.contains(mode) { fail upscale.Error.Input }
+    let x=if args.len()<2 {960u32} else if args[1]=="1920" {1920u32} else if args[1]=="2560" {2560u32} else if args[1]=="3840" {3840u32} else {0u32}
+    if x==0 || args.len()>2 || (x>960 && mode!="boat-visibility" && mode!="boat-compact" && mode!="boat-resolve") {fail upscale.Error.Input}
+    let size=scaleConfig(x)
+    provide { Fixture,upscale.Native } {
+        let code=std.sys.Fs.read("sample/scene.wgsl")?
+        let d=Fixture.open(code.view_of(),size.input.w,size.input.h,x,size.display.h)
+        defer { Fixture.close() }
+        clip(d,mode,size.input.w,size.input.h,x,size.display.h)?
+        assert upscale.Native.live()==0
+        std.sys.Stdio.eprintln("Core peak ${upscale.Native.peak()} bytes, after close ${upscale.Native.live()} bytes")
+    }
+}

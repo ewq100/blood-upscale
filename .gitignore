@@ -1,0 +1,7 @@
+out/
+reference/node_modules
+reference/out/
+reference/deps/
+upscale/sdk/
+**/.blood/
+sample/sdk

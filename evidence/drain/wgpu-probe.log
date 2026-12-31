@@ -1,0 +1,94 @@
+validator self-test passed
+Loaded verified libwgpu_native.so
+Vulkan llvmpipe (LLVM 19.1.7, 256 bits) / Mesa 25.0.7-2+deb13u1 (LLVM 19.1.7) / WebGPU ABI 1d000101
+timestamp stage=adapter feature=1
+probe pattern=paired submissions=1
+timestamp stage=begin device_feature=1 samples=1 period_ns=1
+timestamp stage=dispatch status=submitted count=1
+timestamp stage=collect requested=1 capacity=1 recorded=1
+timestamp stage=interval sample=0 start=5154244442740 end=5154284727258 period_ns=1 result=ok
+timestamp stage=interval invalid=0 total=1
+probe status=0
+probe pattern=split submissions=1
+timestamp stage=begin device_feature=1 samples=1 period_ns=1
+timestamp stage=dispatch status=submitted count=1
+timestamp stage=collect requested=1 capacity=1 recorded=1
+timestamp stage=interval sample=0 start=5154306889005 end=5154374577407 period_ns=1 result=ok
+timestamp stage=interval invalid=0 total=1
+probe status=0
+probe pattern=paired submissions=32
+timestamp stage=begin device_feature=1 samples=32 period_ns=1
+timestamp stage=dispatch status=submitted count=32
+timestamp stage=collect requested=32 capacity=32 recorded=32
+timestamp stage=interval sample=0 start=5154378565708 end=5154409313249 period_ns=1 result=ok
+timestamp stage=interval sample=1 start=5154409672860 end=5154411794733 period_ns=1 result=ok
+timestamp stage=interval sample=2 start=5154412096186 end=5154412443950 period_ns=1 result=ok
+timestamp stage=interval sample=3 start=5154412682499 end=5154413009851 period_ns=1 result=ok
+timestamp stage=interval sample=4 start=5154413231635 end=5154413534080 period_ns=1 result=ok
+timestamp stage=interval sample=5 start=5154413744307 end=5154414396478 period_ns=1 result=ok
+timestamp stage=interval sample=6 start=5154414629298 end=5154416129916 period_ns=1 result=ok
+timestamp stage=interval sample=7 start=5154416364479 end=5154416717230 period_ns=1 result=ok
+timestamp stage=interval sample=8 start=5154416972394 end=5154417428040 period_ns=1 result=ok
+timestamp stage=interval sample=9 start=5154417638997 end=5154417910265 period_ns=1 result=ok
+timestamp stage=interval sample=10 start=5154418145910 end=5154418440663 period_ns=1 result=ok
+timestamp stage=interval sample=11 start=5154418614765 end=5154418938953 period_ns=1 result=ok
+timestamp stage=interval sample=12 start=5154419184612 end=5154419447829 period_ns=1 result=ok
+timestamp stage=interval sample=13 start=5154419656963 end=5154419945738 period_ns=1 result=ok
+timestamp stage=interval sample=14 start=5154420923975 end=5154421461424 period_ns=1 result=ok
+timestamp stage=interval sample=15 start=5154421636287 end=5154422178222 period_ns=1 result=ok
+timestamp stage=interval sample=16 start=5154422360516 end=5154422654709 period_ns=1 result=ok
+timestamp stage=interval sample=17 start=5154422909062 end=5154423296635 period_ns=1 result=ok
+timestamp stage=interval sample=18 start=5154423471428 end=5154423758860 period_ns=1 result=ok
+timestamp stage=interval sample=19 start=5154423922056 end=5154424381567 period_ns=1 result=ok
+timestamp stage=interval sample=20 start=5154424564663 end=5154424918966 period_ns=1 result=ok
+timestamp stage=interval sample=21 start=5154425132658 end=5154425328963 period_ns=1 result=ok
+timestamp stage=interval sample=22 start=5154425497977 end=5154425681363 period_ns=1 result=ok
+timestamp stage=interval sample=23 start=5154428272743 end=5154428861449 period_ns=1 result=ok
+timestamp stage=interval sample=24 start=5154429065896 end=5154429663135 period_ns=1 result=ok
+timestamp stage=interval sample=25 start=5154432165180 end=5154432464771 period_ns=1 result=ok
+timestamp stage=interval sample=26 start=5154432643169 end=5154432915980 period_ns=1 result=ok
+timestamp stage=interval sample=27 start=5154433134018 end=5154433425577 period_ns=1 result=ok
+timestamp stage=interval sample=28 start=5154433644576 end=5154433931167 period_ns=1 result=ok
+timestamp stage=interval sample=29 start=5154434129846 end=5154434521085 period_ns=1 result=ok
+timestamp stage=interval sample=30 start=5154434739103 end=5154435004693 period_ns=1 result=ok
+timestamp stage=interval sample=31 start=5154435256892 end=5154435570755 period_ns=1 result=ok
+timestamp stage=interval invalid=0 total=32
+probe status=0
+probe pattern=split submissions=32
+timestamp stage=begin device_feature=1 samples=32 period_ns=1
+timestamp stage=dispatch status=submitted count=32
+timestamp stage=collect requested=32 capacity=32 recorded=32
+timestamp stage=interval sample=0 start=5154447417951 end=5154522147377 period_ns=1 result=ok
+timestamp stage=interval sample=1 start=5154522446818 end=5154522958948 period_ns=1 result=ok
+timestamp stage=interval sample=2 start=5154523148353 end=5154524239175 period_ns=1 result=ok
+timestamp stage=interval sample=3 start=5154528247687 end=5154529124887 period_ns=1 result=ok
+timestamp stage=interval sample=4 start=5154529300841 end=5154529943959 period_ns=1 result=ok
+timestamp stage=interval sample=5 start=5154530169989 end=5154530827579 period_ns=1 result=ok
+timestamp stage=interval sample=6 start=5154531216694 end=5154531722515 period_ns=1 result=ok
+timestamp stage=interval sample=7 start=5154531920223 end=5154532818134 period_ns=1 result=ok
+timestamp stage=interval sample=8 start=5154533123203 end=5154533687612 period_ns=1 result=ok
+timestamp stage=interval sample=9 start=5154533890147 end=5154534564682 period_ns=1 result=ok
+timestamp stage=interval sample=10 start=5154534781789 end=5154535649034 period_ns=1 result=ok
+timestamp stage=interval sample=11 start=5154535934133 end=5154536816400 period_ns=1 result=ok
+timestamp stage=interval sample=12 start=5154536991824 end=5154537596274 period_ns=1 result=ok
+timestamp stage=interval sample=13 start=5154537775614 end=5154538307183 period_ns=1 result=ok
+timestamp stage=interval sample=14 start=5154538498211 end=5154539268520 period_ns=1 result=ok
+timestamp stage=interval sample=15 start=5154539472176 end=5154540137998 period_ns=1 result=ok
+timestamp stage=interval sample=16 start=5154540504019 end=5154541142289 period_ns=1 result=ok
+timestamp stage=interval sample=17 start=5154541311534 end=5154541797275 period_ns=1 result=ok
+timestamp stage=interval sample=18 start=5154541958557 end=5154542489286 period_ns=1 result=ok
+timestamp stage=interval sample=19 start=5154542644149 end=5154543272364 period_ns=1 result=ok
+timestamp stage=interval sample=20 start=5154543599226 end=5154544875667 period_ns=1 result=ok
+timestamp stage=interval sample=21 start=5154545045562 end=5154545691264 period_ns=1 result=ok
+timestamp stage=interval sample=22 start=5154545903123 end=5154546564438 period_ns=1 result=ok
+timestamp stage=interval sample=23 start=5154546763768 end=5154547507797 period_ns=1 result=ok
+timestamp stage=interval sample=24 start=5154549276168 end=5154550240610 period_ns=1 result=ok
+timestamp stage=interval sample=25 start=5154550401191 end=5154553735829 period_ns=1 result=ok
+timestamp stage=interval sample=26 start=5154553889280 end=5154554643886 period_ns=1 result=ok
+timestamp stage=interval sample=27 start=5154554862795 end=5154555403008 period_ns=1 result=ok
+timestamp stage=interval sample=28 start=5154560882002 end=5154561821586 period_ns=1 result=ok
+timestamp stage=interval sample=29 start=5154562002578 end=5154562802742 period_ns=1 result=ok
+timestamp stage=interval sample=30 start=5154563232108 end=5154564362579 period_ns=1 result=ok
+timestamp stage=interval sample=31 start=5154564560226 end=5154565212658 period_ns=1 result=ok
+timestamp stage=interval invalid=0 total=32
+probe status=0

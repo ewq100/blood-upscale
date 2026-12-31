@@ -1,0 +1,64 @@
+// Weighted by pixels, including the conditional reveal metric. Motion-window
+// deltas are screen-space residual changes, only stationary windows are flicker.
+priv fn avg(sum:u64,pixels:u64) -> f64 { sum.to_f64()/(pixels*3).to_f64() }
+pub fn main() fails {std.sys.IoError,std.Malformed,std.Overflow} {
+    provide {std.sys.Host} {
+        let args=std.os.args()
+        let dir=if args.len()>0 {args[0].clone()} else {"out/scale"}
+        let stress=args.len()>1 && args[1]=="probes"
+        let extended=args.len()>1 && args[1]=="extended"
+        let cases=if stress {["vertical","object","glass"]} else {["1920","2560","3840"]}
+        let modes:Vec<str>=if stress || extended {["compact","visibility","resolve"]} else {["compact","visibility"]}
+        std.sys.Stdio.write_out("width,mode,core,fixture,reveals,bilinear_mae,mae,bilinear_reveal,reveal,other,bilinear_delta,delta,static,post,recovery,cut,encode50_ns,dispatch50_ns\n")?
+        for name in cases {
+            let x=if stress {960u64} else {std.num.parse_u64(name)?}
+            let scene=if stress {name.clone()} else {"boat"}
+            let path=if stress {"$dir/$name-compact.csv"} else {"$dir/compact-$x.csv"}
+            let n=x*x*9/16
+            let baseline=std.sys.Fs.read_text(path)?.trim().lines()
+            assert baseline.len()==15
+            for mode in modes {
+                let trial=if stress {"$dir/$name-$mode.csv"} else {"$dir/$mode-$x.csv"}
+                let rows=std.sys.Fs.read_text(trial)?.trim().lines()
+                assert rows.len()==15
+                let totals=Vec.filled<u64>(17,0)
+                let stationary=0u64
+                let post=0u64
+                let recovery=0u64
+                let cut=0u64
+                let enc=Vec.new<u64>()
+                let host=Vec.new<u64>()
+                let core=0u64
+                let fixture=0u64
+                for f in 0..14 {
+                    let row=rows[f+1].split(",")
+                    let b=baseline[f+1].split(",")
+                    assert row.len()==17 && row[0]=="$scene-$mode" && row[1]=="$f"
+                    for k in [2u64,3u64,4u64,6u64,8u64,9u64,16u64] { assert b[k]==row[k] }
+                    if f<4 || f==13 { assert row[14]==b[14] }
+                    let values=Vec.filled<u64>(17,0)
+                    for k in 2..17 {
+                        if k==14 {continue}
+                        values[k]=std.num.parse_u64(row[k])?
+                        if f>=4 && f<=9 {totals[k]+=values[k]}
+                    }
+                    if f==0 {core=values[2]; fixture=values[4]}
+                    assert values[2]==core && values[3]==18 && values[4]==fixture
+                    assert values[7]==values[10]+values[11] && values[13]<=255
+                    if f>=1 && f<=3 {stationary+=values[12]}
+                    if f>=10 && f<=12 {recovery+=values[7]}
+                    if f>=11 && f<=12 {post+=values[12]}
+                    if f==13 {cut=values[7]}
+                    if f>=2 && f<=12 {enc.push(values[15]);host.push(values[5])}
+                }
+                enc.sort()
+                host.sort()
+                let pixels=6*n
+                let r=totals[8]
+                assert r>0 && r<pixels
+                let label=if stress {"$name-$mode"} else {mode.clone()}
+                std.sys.Stdio.write_out("$x,$label,$core,$fixture,$r,${avg(totals[6],pixels)},${avg(totals[7],pixels)},${avg(totals[9],r)},${avg(totals[10],r)},${avg(totals[11],pixels-r)},${avg(totals[16],pixels)},${avg(totals[12],pixels)},${avg(stationary,n*3)},${avg(post,n*2)},${avg(recovery,n*3)},${avg(cut,n)},${enc[5]},${host[5]}\n")?
+            }
+        }
+    }
+}

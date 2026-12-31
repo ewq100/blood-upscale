@@ -1,0 +1,39 @@
+#!/bin/sh
+# Optional lossless visual evidence from frame 16. Use packed 8-bit RGB directly.
+set -eu
+cd "$(dirname "$0")/.."
+. ./checks/platform
+variant=${1:-full}
+case "$variant" in full|visibility|resolve) ;; *) exit 2 ;; esac
+for mode in boat-compact boat-"$variant"; do
+    test "$(digest out/$mode.rgba | cut -d' ' -f1)" = "$(sed -n '18p' out/$mode.csv | cut -d, -f15)"
+done
+export XDG_CACHE_HOME="$PWD/out/cache"
+font="/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
+bold="/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+# 108 x 96 on the trailing edge of the sail. Views share the same pixel coordinates.
+ffmpeg -v error -y -f rawvideo -pix_fmt rgba -s 960x540 -i out/boat-compact.rgba \
+ -f rawvideo -pix_fmt rgba -s 960x540 -i "out/boat-$variant.rgba" -filter_complex "
+ [0:v]format=rgb24,split=3[a][b][c];
+ [1:v]format=rgb24,select=eq(n\\,2),setpts=PTS-STARTPTS,split=2[d][scene];
+ [a]select=eq(n\\,0),crop=108:96:307:224[native];
+ [b]select=eq(n\\,1),setpts=PTS-STARTPTS,crop=108:96:307:224[basic];
+ [c]select=eq(n\\,2),setpts=PTS-STARTPTS,crop=108:96:307:224[control];
+ [d]crop=108:96:307:224[hint];
+ [native][basic][control][hint]hstack=inputs=4,scale=1296:288:flags=neighbor[crops];
+ [scene]drawbox=x=306:y=223:w=110:h=98:t=1:c=white,
+ pad=1296:600:0:0:color=0x102436,
+ drawtext=fontfile=$bold:text='BLOOD  /  UPSCALE':fontsize=16:x=987:y=44:fontcolor=0x92e5ce,
+ drawtext=fontfile=$bold:text='Stillwater':fontsize=41:x=985:y=94:fontcolor=white,
+ drawtext=fontfile=$font:text='Frame 16    /    Camera pan':fontsize=19:x=987:y=160:fontcolor=white,
+ drawtext=fontfile=$font:text='643 × 362   →   960 × 540':fontsize=19:x=987:y=194:fontcolor=white,
+ drawtext=fontfile=$bold:text='Look behind the sail':fontsize=21:x=987:y=295:fontcolor=0x92e5ce,
+ drawtext=fontfile=$font:text='As the boat moves right,':fontsize=18:x=987:y=337:fontcolor=white,
+ drawtext=fontfile=$font:text='the hint reduces history':fontsize=18:x=987:y=366:fontcolor=white,
+ drawtext=fontfile=$font:text='on newly visible water.':fontsize=18:x=987:y=395:fontcolor=white,
+ drawtext=fontfile=$font:text='3× crops    /    llvmpipe':fontsize=18:x=987:y=477:fontcolor=0xb4c9d1,
+ drawtext=fontfile=$bold:text='Native reference':fontsize=19:x=18:y=561:fontcolor=white,
+ drawtext=fontfile=$bold:text='Bilinear':fontsize=19:x=342:y=561:fontcolor=white,
+ drawtext=fontfile=$bold:text='Temporal':fontsize=19:x=666:y=561:fontcolor=white,
+ drawtext=fontfile=$bold:text='Temporal + hint':fontsize=19:x=990:y=561:fontcolor=0x92e5ce[top];
+ [top][crops]vstack=inputs=2" -frames:v 1 "${2:-out/stillwater.png}"

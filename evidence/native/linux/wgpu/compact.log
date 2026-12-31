@@ -1,0 +1,4 @@
+Loaded verified libwgpu_native.so
+Vulkan llvmpipe (LLVM 19.1.7, 256 bits) / Mesa 25.0.7-2+deb13u1 (LLVM 19.1.7) / WebGPU ABI 1d000101
+Device timestamps ns p50=60595711 p95=70232712
+Core peak 28193697 bytes, after close 0 bytes

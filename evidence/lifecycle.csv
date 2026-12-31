@@ -1,0 +1,2 @@
+mode,frame,core_bytes,resources,host_bytes,host_ns,base_sum,sum,reveals,base_reveal_sum,reveal_sum,other_sum,flicker_sum,max_error,sha256,encode_ns
+lifecycle,5,28192673,18,18028032,48284761,7942945,5865803,0,0,0,5865803,0,177,5992d721baec695fa093b99d59c4dca25b4ec52938ab6bacd1f8b2b6ec8b620c,174052

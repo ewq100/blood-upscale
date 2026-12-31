@@ -1,0 +1,5 @@
+Clean export verification
+Verified v29.0.1.1 release ZIP and local-file setup.
+Separate consumer with explicit native library and ABI passed shader rollback and first frame.
+Verified all seven non-timing CSV comparisons from a clean export.
+Recreated frame 16 comparison PNG byte-identically.

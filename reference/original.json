@@ -1,0 +1,496 @@
+{
+  "adapter": "llvmpipe: Mesa 25.0.7-2+deb13u1 (LLVM 19.1.7) 0.0.1",
+  "device": "llvmpipe-llvm-19-1-7-256-bits-",
+  "vendor": "mesa",
+  "width": 960,
+  "height": 540,
+  "rw": 643,
+  "rh": 362,
+  "percent": 67,
+  "frames": [
+    {
+      "f": 0,
+      "camera": 0,
+      "jx": -0.25,
+      "jy": 0.16666666666666663,
+      "basic": 5.107346322016461,
+      "temporal": 4.82964570473251,
+      "revealed": 0,
+      "revealBasic": null,
+      "revealTemporal": null,
+      "sha256": "d2aad1309beee84813430d0d968cad43e0ffda3d3485aea4afd0eaf23c27fbd4"
+    },
+    {
+      "f": 1,
+      "camera": 0,
+      "jx": 0.25,
+      "jy": -0.3888888888888889,
+      "basic": 5.107346322016461,
+      "temporal": 4.075410879629629,
+      "revealed": 0,
+      "revealBasic": null,
+      "revealTemporal": null,
+      "sha256": "286cdc3418e57de4443ba7032b4b66efcbfcff953738763c94435315465324d7"
+    },
+    {
+      "f": 2,
+      "camera": 0,
+      "jx": -0.375,
+      "jy": -0.05555555555555558,
+      "basic": 5.107346322016461,
+      "temporal": 3.9769502314814815,
+      "revealed": 0,
+      "revealBasic": null,
+      "revealTemporal": null,
+      "sha256": "349c00811b3cbb866b9dba8c08bf2dfb4c79ccccd98bef1f484fe91cb5eaf521"
+    },
+    {
+      "f": 3,
+      "camera": 0,
+      "jx": 0.125,
+      "jy": 0.2777777777777777,
+      "basic": 5.107346322016461,
+      "temporal": 3.8788052983539094,
+      "revealed": 0,
+      "revealBasic": null,
+      "revealTemporal": null,
+      "sha256": "600d4e7bf7bf2496f173e7a54ec6a1965695ebc2ef501efa2cb959f55e03da39"
+    },
+    {
+      "f": 4,
+      "camera": 0,
+      "jx": -0.125,
+      "jy": -0.2777777777777778,
+      "basic": 5.107346322016461,
+      "temporal": 3.8051260288065842,
+      "revealed": 0,
+      "revealBasic": null,
+      "revealTemporal": null,
+      "sha256": "ee960479ffde96d0dd78a235aa2c0e0b13269d61529a56b0c1ef989678275d11"
+    },
+    {
+      "f": 5,
+      "camera": 0,
+      "jx": 0.375,
+      "jy": 0.05555555555555558,
+      "basic": 5.107346322016461,
+      "temporal": 3.771735468106996,
+      "revealed": 0,
+      "revealBasic": null,
+      "revealTemporal": null,
+      "sha256": "5992d721baec695fa093b99d59c4dca25b4ec52938ab6bacd1f8b2b6ec8b620c"
+    },
+    {
+      "f": 6,
+      "camera": 0,
+      "jx": -0.4375,
+      "jy": 0.38888888888888884,
+      "basic": 5.107346322016461,
+      "temporal": 3.684874614197531,
+      "revealed": 0,
+      "revealBasic": null,
+      "revealTemporal": null,
+      "sha256": "e186a8d0d965fb24aec3546a16ebae51c05a86ad2a90f6f74f6c0a3369e6c8e7"
+    },
+    {
+      "f": 7,
+      "camera": 0,
+      "jx": 0.0625,
+      "jy": -0.46296296296296297,
+      "basic": 5.107346322016461,
+      "temporal": 3.6553903034979425,
+      "revealed": 0,
+      "revealBasic": null,
+      "revealTemporal": null,
+      "sha256": "1d611c09a6314b14e155aafa642a39d51d5a84341d6f394c195543f803049da7"
+    },
+    {
+      "f": 8,
+      "camera": 0,
+      "jx": -0.1875,
+      "jy": -0.12962962962962965,
+      "basic": 5.107346322016461,
+      "temporal": 3.683696630658436,
+      "revealed": 0,
+      "revealBasic": null,
+      "revealTemporal": null,
+      "sha256": "325de92755f1b5f4b59cfa1158bd936912f6a5f47ce6b2810a8b144b4828ed4c"
+    },
+    {
+      "f": 9,
+      "camera": 0,
+      "jx": 0.3125,
+      "jy": 0.20370370370370372,
+      "basic": 5.107346322016461,
+      "temporal": 3.670563271604938,
+      "revealed": 0,
+      "revealBasic": null,
+      "revealTemporal": null,
+      "sha256": "f51d1bc219f6a3c9380c7ff8c2f2db63e2a3e99258593c2ff2247846ad0d463a"
+    },
+    {
+      "f": 10,
+      "camera": 0,
+      "jx": -0.3125,
+      "jy": -0.35185185185185186,
+      "basic": 5.107346322016461,
+      "temporal": 3.650914994855967,
+      "revealed": 0,
+      "revealBasic": null,
+      "revealTemporal": null,
+      "sha256": "df365ab6f18db4cc7acbd34ca0fa11b7fc76702fd6b98f8ec2406d04815bb054"
+    },
+    {
+      "f": 11,
+      "camera": 0,
+      "jx": 0.1875,
+      "jy": -0.018518518518518545,
+      "basic": 5.107346322016461,
+      "temporal": 3.64336741255144,
+      "revealed": 0,
+      "revealBasic": null,
+      "revealTemporal": null,
+      "sha256": "771794a405ffc2f07d10dfbb527d80aa345fdd2b91c995fa4138bde91cf880ef"
+    },
+    {
+      "f": 12,
+      "camera": 5.75,
+      "jx": -0.0625,
+      "jy": 0.31481481481481466,
+      "basic": 5.081685956790124,
+      "temporal": 3.811523276748971,
+      "revealed": 6178,
+      "revealBasic": 7.805330743498435,
+      "revealTemporal": 9.95456997949714,
+      "sha256": "9749c9196fad6e63feb21e62cd7cb38c9e67fe7c84b10b0ce01b10921427617d"
+    },
+    {
+      "f": 13,
+      "camera": 11.5,
+      "jx": 0.4375,
+      "jy": -0.24074074074074076,
+      "basic": 5.105010931069959,
+      "temporal": 4.130478395061728,
+      "revealed": 6615,
+      "revealBasic": 8.809926933736458,
+      "revealTemporal": 14.67034517510708,
+      "sha256": "cd8d6e11ea279ecd63f6372c2395032bfa602a3d5f061f30ecc3ffa6c7507b8c"
+    },
+    {
+      "f": 14,
+      "camera": 17.25,
+      "jx": -0.46875,
+      "jy": 0.09259259259259256,
+      "basic": 5.075841692386831,
+      "temporal": 4.109538323045268,
+      "revealed": 6525,
+      "revealBasic": 8.929553001277139,
+      "revealTemporal": 13.685619412515964,
+      "sha256": "43272f974d9090b0de5252521151c10db60c1d5aaf03c54239fa9cbb7f4d127f"
+    },
+    {
+      "f": 15,
+      "camera": 23,
+      "jx": 0.03125,
+      "jy": 0.4259259259259258,
+      "basic": 5.030480967078189,
+      "temporal": 4.149538323045268,
+      "revealed": 6754,
+      "revealBasic": 8.47734675747705,
+      "revealTemporal": 12.902823018458198,
+      "sha256": "5e00cf638fbc3452e862b22903b8870d9b8920f7d304fb3c9800d467f229ebbf"
+    },
+    {
+      "f": 16,
+      "camera": 28.75,
+      "jx": -0.21875,
+      "jy": -0.42592592592592593,
+      "basic": 5.02504179526749,
+      "temporal": 4.277564943415638,
+      "revealed": 6468,
+      "revealBasic": 8.36837765409194,
+      "revealTemporal": 15.121212121212121,
+      "sha256": "21f519f8b729fd010dbf2e7772dc9ff25892348bd182bbb1bf3ce51909898ec9"
+    },
+    {
+      "f": 17,
+      "camera": 34.5,
+      "jx": 0,
+      "jy": -0.16666666666666669,
+      "basic": 4.996161908436214,
+      "temporal": 4.410991512345679,
+      "revealed": 6776,
+      "revealBasic": 10.12012987012987,
+      "revealTemporal": 15.367473435655254,
+      "sha256": "6964f92d1408ec5eea206848fcfb3c6f82b8c7693b015664b53835896393ee3a"
+    },
+    {
+      "f": 18,
+      "camera": 40.25,
+      "jx": -0.25,
+      "jy": 0.16666666666666663,
+      "basic": 4.986376028806585,
+      "temporal": 4.438968621399177,
+      "revealed": 6863,
+      "revealBasic": 9.58579824177959,
+      "revealTemporal": 15.925931322550877,
+      "sha256": "68dfb656c6eb4982a3e12884ec06c731e6d61fcc75459ae604d0ef9259c8e67a"
+    },
+    {
+      "f": 19,
+      "camera": 46,
+      "jx": 0.25,
+      "jy": -0.3888888888888889,
+      "basic": 4.933690200617284,
+      "temporal": 4.406066100823045,
+      "revealed": 6349,
+      "revealBasic": 8.585604032131045,
+      "revealTemporal": 15.329238200241507,
+      "sha256": "28d58f19f8054188e3c223f45e672a444e8796d5b1279f030b745d90e4d76bc8"
+    },
+    {
+      "f": 20,
+      "camera": 51.75,
+      "jx": -0.375,
+      "jy": -0.05555555555555558,
+      "basic": 4.945502186213992,
+      "temporal": 4.5095801183127575,
+      "revealed": 6535,
+      "revealBasic": 9.009385360877328,
+      "revealTemporal": 15.057638357561846,
+      "sha256": "69adbb46e7a540a20af1b9f7bb6595c926ed1c7e334d69ddb2cd30e4a7347645"
+    },
+    {
+      "f": 21,
+      "camera": 57.5,
+      "jx": 0.125,
+      "jy": 0.2777777777777777,
+      "basic": 4.915131172839506,
+      "temporal": 4.5211091820987654,
+      "revealed": 6599,
+      "revealBasic": 8.130474314290044,
+      "revealTemporal": 14.488609385260393,
+      "sha256": "5d72c3022fd101a3b6262c440c8848aabb3c2be9abc1b95a2a9da1759fb6bc43"
+    },
+    {
+      "f": 22,
+      "camera": 63.25,
+      "jx": -0.125,
+      "jy": -0.2777777777777778,
+      "basic": 4.912296810699589,
+      "temporal": 4.532434413580247,
+      "revealed": 6895,
+      "revealBasic": 8.784868262025622,
+      "revealTemporal": 13.764128595600678,
+      "sha256": "756936421ac35cc6009ee9583d491ceca09665b7632ac37c2f823e61c8bce2d7"
+    },
+    {
+      "f": 23,
+      "camera": 69,
+      "jx": 0.375,
+      "jy": 0.05555555555555558,
+      "basic": 4.857667181069959,
+      "temporal": 4.592395190329218,
+      "revealed": 7011,
+      "revealBasic": 8.870013787857177,
+      "revealTemporal": 15.463462178481434,
+      "sha256": "8169e4b99059a97d7ba5218dce2ae882f4088a7f5e9f5a70a512131d50955c2f"
+    },
+    {
+      "f": 24,
+      "camera": 69,
+      "jx": -0.4375,
+      "jy": 0.38888888888888884,
+      "basic": 4.857667181069959,
+      "temporal": 4.459504886831276,
+      "revealed": 0,
+      "revealBasic": null,
+      "revealTemporal": null,
+      "sha256": "7c0ad7eea3e35d31bb7a8f9d2bfd68f501ff67bffcf0e29b4e4058657d43bf17"
+    },
+    {
+      "f": 25,
+      "camera": 69,
+      "jx": 0.0625,
+      "jy": -0.46296296296296297,
+      "basic": 4.857667181069959,
+      "temporal": 4.3707465277777775,
+      "revealed": 0,
+      "revealBasic": null,
+      "revealTemporal": null,
+      "sha256": "53901cfac6055fa140179490496154518c9a72cc30bd12ecee4103b8f1bdb965"
+    },
+    {
+      "f": 26,
+      "camera": 69,
+      "jx": -0.1875,
+      "jy": -0.12962962962962965,
+      "basic": 4.857667181069959,
+      "temporal": 4.343553240740741,
+      "revealed": 0,
+      "revealBasic": null,
+      "revealTemporal": null,
+      "sha256": "71caddac92caadabe55e9e2b6b0d4e17d244311c63329c6757cd4b8a47eb5dea"
+    },
+    {
+      "f": 27,
+      "camera": 69,
+      "jx": 0.3125,
+      "jy": 0.20370370370370372,
+      "basic": 4.857667181069959,
+      "temporal": 4.29369212962963,
+      "revealed": 0,
+      "revealBasic": null,
+      "revealTemporal": null,
+      "sha256": "8c7e6a622b9694fb04bba6b8445530d520fe1a584be770222217a2485a351464"
+    },
+    {
+      "f": 28,
+      "camera": 69,
+      "jx": -0.3125,
+      "jy": -0.35185185185185186,
+      "basic": 4.857667181069959,
+      "temporal": 4.2582844650205764,
+      "revealed": 0,
+      "revealBasic": null,
+      "revealTemporal": null,
+      "sha256": "ddd3a990f376f2990b786b87300703ef8b722b1381e94e989ebe97e28792e530"
+    },
+    {
+      "f": 29,
+      "camera": 224,
+      "jx": -0.25,
+      "jy": 0.16666666666666663,
+      "basic": 4.902029320987654,
+      "temporal": 4.647441486625515,
+      "revealed": 0,
+      "revealBasic": null,
+      "revealTemporal": null,
+      "sha256": "6ce73566c64dea0cbe38baf45f3b0d75e5929f69a29e730e36d4bb0e93d5a13f"
+    }
+  ],
+  "allocations": [
+    {
+      "name": "upscale-constants-early",
+      "bytes": 256
+    },
+    {
+      "name": "upscale-constants-late",
+      "bytes": 256
+    },
+    {
+      "name": "upscale-output",
+      "bytes": 4147200
+    },
+    {
+      "name": "upscale-exposure-0",
+      "bytes": 8
+    },
+    {
+      "name": "upscale-exposure-1",
+      "bytes": 8
+    },
+    {
+      "name": "upscale-reactive-dummy",
+      "bytes": 1
+    },
+    {
+      "name": "upscale-dilated-depth-0",
+      "bytes": 931064
+    },
+    {
+      "name": "upscale-dilated-depth-1",
+      "bytes": 931064
+    },
+    {
+      "name": "upscale-dilated-motion",
+      "bytes": 1862128
+    },
+    {
+      "name": "upscale-masks",
+      "bytes": 931064
+    },
+    {
+      "name": "upscale-reconstructed-depth-0",
+      "bytes": 931064
+    },
+    {
+      "name": "upscale-reconstructed-depth-1",
+      "bytes": 931064
+    },
+    {
+      "name": "upscale-history-0",
+      "bytes": 4147200
+    },
+    {
+      "name": "upscale-history-1",
+      "bytes": 4147200
+    },
+    {
+      "name": "upscale-locks-0",
+      "bytes": 4147200
+    },
+    {
+      "name": "upscale-locks-1",
+      "bytes": 4147200
+    },
+    {
+      "name": "upscale-reactive-gen",
+      "bytes": 931064
+    },
+    {
+      "name": "upscale-shading-luma-0",
+      "bytes": 931064
+    },
+    {
+      "name": "upscale-shading-luma-1",
+      "bytes": 931064
+    },
+    {
+      "name": "upscale-shading-signal",
+      "bytes": 233128
+    },
+    {
+      "name": "upscale-shading-memory-0",
+      "bytes": 352912
+    },
+    {
+      "name": "upscale-shading-memory-1",
+      "bytes": 352912
+    },
+    {
+      "name": "upscale-exposure-every-texel-params",
+      "bytes": 32
+    },
+    {
+      "name": "upscale-exposure-every-texel-partials",
+      "bytes": 1056
+    },
+    {
+      "name": "createTexture",
+      "bytes": 1862128
+    },
+    {
+      "name": "createTexture",
+      "bytes": 931064
+    },
+    {
+      "name": "createTexture",
+      "bytes": 1862128
+    },
+    {
+      "name": "createBuffer",
+      "bytes": 32
+    },
+    {
+      "name": "createBuffer",
+      "bytes": 6220800
+    },
+    {
+      "name": "createBuffer",
+      "bytes": 6220800
+    }
+  ],
+  "coreBytes": 30987209,
+  "totalBytes": 48084161
+}

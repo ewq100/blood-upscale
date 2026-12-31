@@ -1,0 +1,11 @@
+ok listed=0 picked=1 executed=1 passed=1 failed=0 skipped=0 refused=0
+ok: built sample.main -> out/stillwater
+Running lifecycle
+Running plain
+Running compact
+Running half
+Running full
+Running boat-plain
+Running boat-compact
+Running boat-full
+Both scratch comparisons, six queued frames and all 30 Dawn frames match.

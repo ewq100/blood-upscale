@@ -1,0 +1,5 @@
+blood 0.0.27 (#b574eb11, store vintage #b6a0044a)
+blood 0.0.28 (#de7e0ab5, store vintage #b6a0044a)
+Both isolated consumers matched first frame and queued visibility frame 16
+d2aad1309beee84813430d0d968cad43e0ffda3d3485aea4afd0eaf23c27fbd4
+bfd21adac80065881901c944bd410c11e1d9373dac48cee171443de6a3948e99

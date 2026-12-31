@@ -1,0 +1,9 @@
+Loaded verified libwgpu_native.so
+Vulkan llvmpipe (LLVM 19.1.7, 256 bits) / Mesa 25.0.7-2+deb13u1 (LLVM 19.1.7) / WebGPU ABI 1d000101
+timestamp stage=adapter feature=1
+timestamp stage=begin device_feature=1 samples=32 period_ns=1
+timestamp stage=dispatch status=ok warmup=4 samples=32
+timestamp stage=collect requested=32 capacity=32 recorded=32
+timestamp stage=interval invalid=0 total=32
+Device timestamps ns p50=61393132 p95=79199958
+Core peak 28193697 bytes, after close 0 bytes

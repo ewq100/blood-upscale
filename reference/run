@@ -1,0 +1,5 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")"
+. ./env.sh
+node proof.mjs "${1:-960}" "${2:-67}"

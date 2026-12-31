@@ -1,0 +1,16 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")"
+. ./checks/platform
+mkdir -p out
+if [ -n "${SDK:-}" ]; then
+  export PATH="$SDK/bin:$PATH" VK_ICD_FILENAMES="$SDK/share/vulkan/icd.d/lvp_icd.json"
+  export LD_LIBRARY_PATH="$SDK/lib/x86_64-linux-gnu${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+fi
+export XDG_RUNTIME_DIR="$PWD/out/xdg"
+mkdir -p -m 700 "$XDG_RUNTIME_DIR"
+ulimit -c 0
+"${CC:-cc}" -std=c11 -O2 -Iupscale/sdk/include checks/timestamp.c -Lupscale/sdk/lib -lwgpu_native -o out/timestamp-probe
+select_backend "$PWD"
+export BU_PROFILE=1 BU_TRACE_TIMESTAMPS=1 MESA_SHADER_CACHE_DISABLE=true
+exec ./out/timestamp-probe "$@"

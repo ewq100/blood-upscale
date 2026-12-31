@@ -1,0 +1,15 @@
+Vulkan llvmpipe (LLVM 19.1.7, 256 bits) / Mesa 25.0.7-2+deb13u1 (LLVM 19.1.7) / wgpu-native 1d000101
+Core peak 112747817 bytes, after close 0 bytes
+Vulkan llvmpipe (LLVM 19.1.7, 256 bits) / Mesa 25.0.7-2+deb13u1 (LLVM 19.1.7) / wgpu-native 1d000101
+Core resize 960 to 1920, before 28192673, after 112747817, overlap 140940490
+Core peak 140940490 bytes, after close 0 bytes
+Vulkan llvmpipe (LLVM 19.1.7, 256 bits) / Mesa 25.0.7-2+deb13u1 (LLVM 19.1.7) / wgpu-native 1d000101
+Core peak 200436493 bytes, after close 0 bytes
+Vulkan llvmpipe (LLVM 19.1.7, 256 bits) / Mesa 25.0.7-2+deb13u1 (LLVM 19.1.7) / wgpu-native 1d000101
+Core resize 1920 to 2560, before 112747817, after 200436493, overlap 313184310
+Core peak 313184310 bytes, after close 0 bytes
+Vulkan llvmpipe (LLVM 19.1.7, 256 bits) / Mesa 25.0.7-2+deb13u1 (LLVM 19.1.7) / wgpu-native 1d000101
+Core peak 450941237 bytes, after close 0 bytes
+Vulkan llvmpipe (LLVM 19.1.7, 256 bits) / Mesa 25.0.7-2+deb13u1 (LLVM 19.1.7) / wgpu-native 1d000101
+Core resize 2560 to 3840, before 200436493, after 450941237, overlap 651377730
+Core peak 651377730 bytes, after close 0 bytes

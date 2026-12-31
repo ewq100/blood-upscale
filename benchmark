@@ -1,0 +1,29 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")"
+./dev test
+./dev build
+: > out/runs.log
+for mode in lifecycle plain compact half full boat-plain boat-compact boat-full; do
+    echo "Running $mode"
+    echo "$mode" >> out/runs.log
+    ./dev "$mode" > "out/$mode.csv" 2>> out/runs.log || { tail out/runs.log; exit 1; }
+    tail -n +2 "out/$mode.csv" | cut -d, -f15 > "out/$mode.hashes"
+done
+cmp out/compact.hashes out/plain.hashes
+cmp out/boat-compact.hashes out/boat-plain.hashes
+sed -n '6p' out/compact.hashes | cmp - out/lifecycle.hashes
+grep '"sha256":' reference/original.json | cut -d'"' -f4 > out/dawn.hashes
+if ! cmp out/dawn.hashes out/compact.hashes; then
+    echo 'Different adapter or output drift. Compare the CSVs before claiming parity.' >&2
+    exit 1
+fi
+echo 'Both scratch comparisons, six queued frames and all 30 Dawn frames match.'
+blood run checks/report.blood --offline >out/report.csv
+cat out/report.csv
+for mode in plain compact half full boat-plain boat-compact boat-full; do
+    # Only timing may vary on the pinned software stack.
+    cut -d, -f1-5,7-15 "out/$mode.csv" > "out/$mode.metrics"
+    cut -d, -f1-5,7-15 "evidence/$mode.csv" | cmp - "out/$mode.metrics"
+done
+echo 'Seven clips matched the software goldens outside timing fields.'

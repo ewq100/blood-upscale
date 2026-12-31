@@ -1,0 +1,13 @@
+#!/bin/sh
+# Three independent 14-frame probes. The summary script checks cut and startup hashes.
+set -eu
+cd "$(dirname "$0")"
+dir=${1:-out/probes}
+mkdir -p "$dir"
+./dev build >&2
+for scene in vertical object glass; do
+    for mode in compact visibility resolve; do
+        ./dev "$scene-$mode" > "$dir/$scene-$mode.csv" 2> "$dir/$scene-$mode.log" || { cat "$dir/$scene-$mode.log" >&2; exit 1; }
+    done
+done
+blood run checks/scale.blood --offline -- "$dir" probes

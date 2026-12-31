@@ -1,0 +1,11 @@
+Package {
+ name: "sample"
+ entry: "sample.main"
+ caps: [.Fs,.Stdio,.Env]
+ deps: [Dep { name: "upscale", allow_ffi: true, caps: [.Fs] }]
+ ffi: Ffi {
+   symbols: ["demo_*"]
+   linux: Link { c_sources: ["fixture.c"], include_dirs: ["sdk/include"] }
+   macos: Link { c_sources: ["fixture.c"], include_dirs: ["sdk/include"] }
+ }
+}

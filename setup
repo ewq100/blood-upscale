@@ -1,0 +1,46 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")"
+. ./checks/platform
+case "${1:-wgpu}" in wgpu|bgpu) ;; *) echo 'usage: ./setup [wgpu|bgpu]' >&2; exit 2;; esac
+stage=$(mktemp -d)
+trap 'rm -rf "$stage"' EXIT
+fetch() {
+    curl -fsSL --retry 2 "$1" -o "$stage/sdk.zip"
+    (cd "$stage" && echo "$2  sdk.zip" | digest -c -)
+}
+if [ -n "${WGPU_DIR:-}" ]; then
+    src=$WGPU_DIR
+elif [ -f "upscale/sdk/lib/$lib" ]; then
+    src=$PWD/upscale/sdk
+else
+    fetch "https://github.com/gfx-rs/wgpu-native/releases/download/v29.0.1.1/wgpu-$target-release.zip" "$archive"
+    unzip -q "$stage/sdk.zip" 'include/webgpu/*.h' "lib/$lib" -d "$stage"
+    src=$stage
+fi
+(cd "$src" && digest -c -) < "$sums"
+if [ "$(cd "$src" && pwd -P)" != "$(pwd -P)/upscale/sdk" ]; then
+    mkdir -p upscale/sdk/include/webgpu upscale/sdk/lib
+    cp "$src"/include/webgpu/webgpu.h "$src"/include/webgpu/wgpu.h upscale/sdk/include/webgpu/
+    cp "$src/lib/$lib" upscale/sdk/lib/
+fi
+mkdir -p sample/sdk/include/webgpu
+cp upscale/sdk/include/webgpu/*.h sample/sdk/include/webgpu/
+digest -c reference/shaders.sha256
+digest -c checks/visibility.sha256
+if [ "${1:-wgpu}" = bgpu ]; then
+    if [ "$ext" = so ]; then
+        fetch 'https://github.com/Joseluk/bgpu/releases/download/bgpu-native-v0.1.5/bgpu-native-linux-x86_64.zip' 128de02d627a250db555af6dde7303122e2e95d38cbbd35f4dd03f4995b2e376
+        unzip -p "$stage/sdk.zip" "lib/$lib" > "$stage/$lib"
+        sum=ab337dae2be5fdc136873b2e787252a9bffe82b3389bca355ccc330ea959e3d1
+    else
+        cp "${BGPU_DYLIB:?Provide a trusted bgpu-native 0.1.5 source build}" "$stage/$lib"
+        sum=${BGPU_SHA256:?Provide the SHA256 for that build}
+        case "$sum" in *[!a-f0-9]*) exit 2;; esac
+        test "${#sum}" -eq 64
+        lipo "$stage/$lib" -verify_arch "$(uname -m)"
+    fi
+    (cd "$stage" && echo "$sum  $lib" > library.sha256 && digest -c library.sha256)
+    mkdir -p out/bgpu
+    cp "$stage/$lib" "$stage/library.sha256" out/bgpu/
+fi

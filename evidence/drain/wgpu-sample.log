@@ -1,0 +1,41 @@
+Loaded verified libwgpu_native.so
+Vulkan llvmpipe (LLVM 19.1.7, 256 bits) / Mesa 25.0.7-2+deb13u1 (LLVM 19.1.7) / WebGPU ABI 1d000101
+timestamp stage=adapter feature=1
+timestamp stage=begin device_feature=1 samples=32 period_ns=1
+timestamp stage=dispatch status=ok warmup=4 samples=32
+timestamp stage=collect requested=32 capacity=32 recorded=32
+timestamp stage=interval sample=0 start=5157296841633 end=5157372136341 period_ns=1 result=ok
+timestamp stage=interval sample=1 start=5157381957619 end=5157469025307 period_ns=1 result=ok
+timestamp stage=interval sample=2 start=5157475907652 end=5157566445571 period_ns=1 result=ok
+timestamp stage=interval sample=3 start=5157573317281 end=5157657121278 period_ns=1 result=ok
+timestamp stage=interval sample=4 start=5157670163432 end=5157786359407 period_ns=1 result=ok
+timestamp stage=interval sample=5 start=5157794467297 end=5157878132936 period_ns=1 result=ok
+timestamp stage=interval sample=6 start=5157885792000 end=5157972364022 period_ns=1 result=ok
+timestamp stage=interval sample=7 start=5157977663195 end=5158063313130 period_ns=1 result=ok
+timestamp stage=interval sample=8 start=5158070930272 end=5158153800157 period_ns=1 result=ok
+timestamp stage=interval sample=9 start=5158161328641 end=5158241223215 period_ns=1 result=ok
+timestamp stage=interval sample=10 start=5158250144829 end=5158336105441 period_ns=1 result=ok
+timestamp stage=interval sample=11 start=5158343022419 end=5158437493750 period_ns=1 result=ok
+timestamp stage=interval sample=12 start=5158442774236 end=5158523412770 period_ns=1 result=ok
+timestamp stage=interval sample=13 start=5158532064668 end=5158609280031 period_ns=1 result=ok
+timestamp stage=interval sample=14 start=5158615118681 end=5158698802362 period_ns=1 result=ok
+timestamp stage=interval sample=15 start=5158704236724 end=5158784687536 period_ns=1 result=ok
+timestamp stage=interval sample=16 start=5158792657798 end=5158875054257 period_ns=1 result=ok
+timestamp stage=interval sample=17 start=5158890827360 end=5159001638013 period_ns=1 result=ok
+timestamp stage=interval sample=18 start=5159013889187 end=5159140299452 period_ns=1 result=ok
+timestamp stage=interval sample=19 start=5159153867879 end=5159284730332 period_ns=1 result=ok
+timestamp stage=interval sample=20 start=5159293934912 end=5159433419079 period_ns=1 result=ok
+timestamp stage=interval sample=21 start=5159448820353 end=5159583683561 period_ns=1 result=ok
+timestamp stage=interval sample=22 start=5159589401755 end=5159698406170 period_ns=1 result=ok
+timestamp stage=interval sample=23 start=5159716666056 end=5159833484108 period_ns=1 result=ok
+timestamp stage=interval sample=24 start=5159844591415 end=5160010819437 period_ns=1 result=ok
+timestamp stage=interval sample=25 start=5160018317734 end=5160149635604 period_ns=1 result=ok
+timestamp stage=interval sample=26 start=5160158218668 end=5160269822755 period_ns=1 result=ok
+timestamp stage=interval sample=27 start=5160281195257 end=5160407274093 period_ns=1 result=ok
+timestamp stage=interval sample=28 start=5160413371558 end=5160534748815 period_ns=1 result=ok
+timestamp stage=interval sample=29 start=5160541749248 end=5160700064133 period_ns=1 result=ok
+timestamp stage=interval sample=30 start=5160714061474 end=5160820428652 period_ns=1 result=ok
+timestamp stage=interval sample=31 start=5160833349063 end=5160950935621 period_ns=1 result=ok
+timestamp stage=interval invalid=0 total=32
+Device timestamps ns p50=94471331 p95=158314885
+Core peak 28193697 bytes, after close 0 bytes

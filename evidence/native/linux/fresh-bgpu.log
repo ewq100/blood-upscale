@@ -1,0 +1,22 @@
+libwgpu_native.so: OK
+blood 0.0.27 (#b574eb11, store vintage #b6a0044a)
+ok: built consumer.main -> consume
+Expect one scoped validation error for the intentional broken shader.
+Loaded verified libwgpu_native.so
+Vulkan llvmpipe (LLVM 19.1.7, 256 bits) / Mesa 25.0.7-2+deb13u1 (LLVM 19.1.7) / WebGPU ABI 1d000101
+WebGPU setup: Validation Error
+
+Caused by:
+  In Device::create_shader_module
+
+Shader '' parsing error: expected global item (`struct`, `const`, `var`, `alias`, `fn`, `diagnostic`, `enable`, `requires`, `;`) or the end of the file, found "broken"
+  ┌─ wgsl:1:1
+  │
+1 │ broken fixture
+  │ ^^^^^^ expected global item (`struct`, `const`, `var`, `alias`, `fn`, `diagnostic`, `enable`, `requires`, `;`) or the end of the file
+
+
+
+d2aad1309beee84813430d0d968cad43e0ffda3d3485aea4afd0eaf23c27fbd4
+bfd21adac80065881901c944bd410c11e1d9373dac48cee171443de6a3948e99
+Using local invariants only. Verify the hashes against the same adapter.

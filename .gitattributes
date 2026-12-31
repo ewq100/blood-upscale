@@ -1,0 +1,2 @@
+upscale/shaders/*.wgsl -text
+reference/original.json -text

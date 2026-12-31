@@ -1,0 +1,34 @@
+#!/bin/sh
+# Collect in a separate directory if another adapter is under test.
+set -eu
+cd "$(dirname "$0")"
+dir=${2:-out/scale}
+case "${1:-run}" in
+  run|native|extended)
+    mkdir -p "$dir"
+    ./dev build
+    for x in 1920 2560 3840; do
+        if [ "${1:-run}" = run ]; then
+            ./reference/wide "$x" >"$dir/dawn-$x.csv"
+        fi
+        modes="compact visibility"
+        if [ "${1:-run}" = extended ]; then modes="$modes resolve"; fi
+        for mode in $modes; do
+            echo "$mode $x"
+            ./dev "boat-$mode" "$x" >"$dir/$mode-$x.csv" 2>"$dir/$mode-$x.log" || { cat "$dir/$mode-$x.log"; exit 1; }
+        done
+    done;;
+  verify|report) ;;
+  *) echo 'usage: ./qualify [run|native|extended|verify|report] [directory]' >&2; exit 2;;
+esac
+blood run checks/scale.blood --offline -- "$dir" "${1:-run}"
+if [ "${1:-run}" = run ] || [ "$1" = verify ]; then
+    tmp=$(mktemp)
+    trap 'rm -f "$tmp"' EXIT
+    for x in 1920 2560 3840; do
+        test "$(wc -l < "$dir/dawn-$x.csv")" -eq 15
+        cut -d, -f5 "$dir/dawn-$x.csv" > "$tmp"
+        cut -d, -f15 "$dir/compact-$x.csv" | cmp - "$tmp"
+    done
+    echo "All 42 compact frames matched the independent upstream host." >&2
+fi

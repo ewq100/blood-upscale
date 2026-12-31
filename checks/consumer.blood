@@ -1,0 +1,61 @@
+namespace consumer
+extern service Fixture {
+    fn open(code:[u8],w:u32,h:u32,x:u32,y:u32) -> u64 = "demo_open"
+    fn input(k:u32) -> u64 = "demo_input"
+    fn render(params:[f32]) = "demo_render"
+    fn read(out:u64,mut data:[u8]) = "demo_read"
+    fn close() = "demo_close"
+}
+pub fn main() needs { std.sys.Fs,std.sys.Stdio } fails { std.sys.IoError,upscale.Error } {
+    provide { Fixture,upscale.Native } {
+        let code=std.sys.Fs.read("consumer/scene.wgsl")?
+        let device=Fixture.open(code.view_of(),643,362,960,540)
+        defer { Fixture.close() }
+        let cfg=upscale.Config {input:upscale.Size {w:643,h:362},display:upscale.Size {w:960,h:540}}
+        let ctx=upscale.create(device,cfg,"upscale/shaders")?
+        errdefer { upscale.close(move ctx) }
+        let j=upscale.jitter(ctx)
+        Fixture.render([960.0,540.0,j.x,j.y,0.0,0.0,643.0,362.0,-200.0,-200.0,0.0,0.0])
+        let inputs=upscale.Inputs {color:Fixture.input(0),depth:Fixture.input(1),velocity:Fixture.input(2)}
+        upscale.dispatch(mut ctx,inputs,1.0/60.0)?
+        // A shader failure must preserve the previously submitted output.
+        let original=upscale.output(ctx)?
+        let failed=try { upscale.resize(mut ctx,cfg,"invalid")?; false } catch { upscale.Error.Shader => true, _ => ? }
+        assert failed && upscale.output(ctx)?==original
+        assert upscale.diagnostics(ctx).generation==1 && upscale.Native.live()==upscale.diagnostics(ctx).bytes
+        let buffer=Vec.filled<u8>(960*540*12,0)
+        Fixture.read(upscale.output(ctx)?,mut buffer.view_of_mut())
+        let hash=std.enc.hex_str(std.crypto.sha256(buffer.view_of()))
+        std.sys.Stdio.write_out("$hash\n")?
+        // Replacement, invalid combined masks, queued submission and camera cut.
+        let baseline=upscale.diagnostics(ctx)
+        upscale.resize(mut ctx,upscale.Config {visibility:true,..cfg},"upscale/shaders")?
+        assert upscale.diagnostics(ctx).bytes==baseline.bytes
+        assert upscale.diagnostics(ctx).generation==2 && upscale.Native.peak()==baseline.bytes*2
+        let both=upscale.Inputs {reactive:Fixture.input(3),..inputs}
+        assert (try upscale.dispatch(mut ctx,both,0.016)).is_err()
+        assert upscale.diagnostics(ctx).frame==0 && (try upscale.output(ctx)).is_err()
+        let previous=0.0f32
+        for f in 0..17 {
+            let camera=if f<12 {0.0f32} else {(f-11).to_f32()*5.75}
+            let shift=upscale.jitter(ctx)
+            Fixture.render([960.0,540.0,shift.x,shift.y,camera,previous,643.0,362.0,-200.0,-200.0,0.0,0.0])
+            upscale.dispatch(mut ctx,inputs,1.0/60.0)?
+            previous=camera
+        }
+        Fixture.read(upscale.output(ctx)?,mut buffer.view_of_mut())
+        let queued=std.enc.hex_str(std.crypto.sha256(buffer.view_of()))
+        std.sys.Stdio.write_out("$queued\n")?
+        upscale.reset(mut ctx)
+        assert (try upscale.output(ctx)).is_err()
+        let first=upscale.jitter(ctx)
+        assert first.x==j.x && first.y==j.y
+        Fixture.render([960.0,540.0,first.x,first.y,0.0,0.0,643.0,362.0,-200.0,-200.0,0.0,0.0])
+        upscale.dispatch(mut ctx,inputs,1.0/60.0)?
+        Fixture.read(upscale.output(ctx)?,mut buffer.view_of_mut())
+        assert std.enc.hex_str(std.crypto.sha256(buffer.view_of()))==hash
+        assert upscale.diagnostics(ctx).frame==18
+        upscale.close(move ctx)
+        assert upscale.Native.live()==0
+    }
+}

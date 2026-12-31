@@ -1,0 +1,47 @@
+// Nearest-rank timings in nanoseconds, all errors in 8-bit RGB levels.
+priv fn mae(sum:u64,pixels:u64) -> f64 { sum.to_f64()/(3*pixels).to_f64() }
+pub fn main() fails {std.sys.IoError,std.Malformed,std.Overflow} {
+    provide {std.sys.Host} {
+        let args=std.os.args()
+        let root=if args.len()>0 {args[0].clone()} else {"out"}
+        std.sys.Stdio.write_out("mode,basic,pan,reveals,basic_reveal,reveal,other,pan_delta,static_delta,recovery,post_delta,cut,peak,encode50,encode95,host50,host95\n")?
+        for mode in ["plain","compact","half","full","boat-plain","boat-compact","boat-full"] {
+            let rows=std.sys.Fs.read_text("$root/$mode.csv")?.trim().lines()
+            assert rows.len()==31
+            let a=Vec.filled<u64>(15,0)
+            let host=Vec.new<u64>()
+            let enc=Vec.new<u64>()
+            let stable=0u64
+            let recovery=0u64
+            let post=0u64
+            let cut=0u64
+            let peak=0u64
+            for f in 0..30 {
+                let row=rows[f+1].split(",")
+                assert (row.len()==16 || row.len()==17) && row[0]==mode && row[1]=="$f"
+                let v=Vec.filled<u64>(14,0)
+                for k in 2..14 { v[k]=std.num.parse_u64(row[k])? }
+                assert v[7]==v[10]+v[11] && v[13]<=255 && v[4]==18028032
+                if f>=4 && f<=28 {
+                    host.push(v[5])
+                    enc.push(std.num.parse_u64(row[15])?)
+                }
+                if f>=4 && f<=11 { stable+=v[12] }
+                if f>=12 && f<=23 {
+                    for k in 6..13 { a[k]+=v[k] }
+                    if v[13]>peak {peak=v[13]}
+                }
+                if f>=24 && f<=28 { recovery+=v[7] }
+                if f>=25 && f<=28 { post+=v[12] }
+                if f==29 {cut=v[7]}
+            }
+            host.sort()
+            enc.sort()
+            let n=518400u64
+            let p=n*12
+            let r=a[8]
+            assert r>0 && r<p
+            std.sys.Stdio.write_out("$mode,${mae(a[6],p)},${mae(a[7],p)},$r,${mae(a[9],r)},${mae(a[10],r)},${mae(a[11],p-r)},${mae(a[12],p)},${mae(stable,n*8)},${mae(recovery,n*5)},${mae(post,n*4)},${mae(cut,n)},$peak,${enc[12]},${enc[23]},${host[12]},${host[23]}\n")?
+        }
+    }
+}
